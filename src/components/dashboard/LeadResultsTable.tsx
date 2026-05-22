@@ -5,16 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Check, X, ArrowUpRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Lead } from "@/types/lead";
 
-type Lead = {
-  id: string;
-  company: string;
-  name: string;
-  email: string;
-  verified: boolean;
-  size: string;
-  linkedin: string;
-};
 
 interface LeadResultsTableProps {
   data: Lead[];
@@ -47,8 +39,23 @@ export default function LeadResultsTable({ data }: LeadResultsTableProps) {
         header: "Company",
       },
       {
-        accessorKey: "name",
+        accessorKey: "fullName",
         header: "Contact",
+        cell: ({ row }) => {
+          const lead = row.original as any;
+          const initials = `${lead.firstName?.[0] ?? ''}${lead.lastName?.[0] ?? ''}`.toUpperCase();
+          return (
+            <div className="flex items-center space-x-2">
+              <div className="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-medium text-gray-700">
+                {initials}
+              </div>
+              <div className="flex flex-col">
+                <span className="text-sm font-medium text-gray-800">{lead.fullName}</span>
+                <span className="text-xs text-muted-foreground">{lead.jobTitle}</span>
+              </div>
+            </div>
+          );
+        },
       },
       {
         accessorKey: "email",

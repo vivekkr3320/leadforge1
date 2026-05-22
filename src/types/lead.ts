@@ -1,15 +1,26 @@
 export interface Lead {
   id: number;
-  company: string;
+
   firstName: string;
   lastName: string;
   fullName: string;
-  jobTitle: string;
+
+  company: string;
+
   email: string;
   website: string;
+
+  jobTitle: string;
+
   location: string;
-  employees: number;
-  verified: boolean;
-  confidence: number;
   industry: string;
+
+  employees: number;
+
+  verified: boolean;
+
+  confidence: number;
+
+  linkedin: string;
+  size: string;
 }
