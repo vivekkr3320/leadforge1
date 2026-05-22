@@ -1,0 +1,132 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Organization {
+  id               String            @id @default(cuid())
+  name             String
+  stripeCustomerId String?
+  plan             String            @default("STARTER") // STARTER, GROWTH, SCALE
+  credits          Int               @default(100)
+  users            User[]
+  lists            List[]
+  leads            Lead[]            // Org specific saved leads or enriched leads
+  exports          ExportJob[]
+  apiKeys          ApiKey[]
+  activityLogs     ActivityLog[]
+  enrichmentJobs   EnrichmentJob[]
+  verificationJobs VerificationJob[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+}
+
+model User {
+  id             String       @id @default(cuid())
+  email          String       @unique
+  name           String?
+  role           String       @default("MEMBER") // ADMIN, MEMBER
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Lead {
+  id                 String       @id @default(cuid())
+  name               String
+  role               String?
+  company            String?
+  industry           String?
+  country            String?
+  city               String?
+  email              String?
+  phone              String?
+  linkedin           String?
+  verificationStatus String       @default("UNKNOWN") // VALID, RISKY, INVALID, CATCH_ALL, UNKNOWN
+  confidenceScore    Int          @default(0)
+  organizationId     String?
+  organization       Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  listLeads          ListLead[]
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+}
+
+model List {
+  id             String       @id @default(cuid())
+  name           String
+  description    String?
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  listLeads      ListLead[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model ListLead {
+  id        String   @id @default(cuid())
+  listId    String
+  leadId    String
+  list      List     @relation(fields: [listId], references: [id], onDelete: Cascade)
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([listId, leadId])
+}
+
+model ExportJob {
+  id             String       @id @default(cuid())
+  format         String       @default("CSV") // CSV, XLSX, JSON
+  status         String       @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED
+  fileUrl        String?
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model ApiKey {
+  id             String       @id @default(cuid())
+  key            String       @unique
+  name           String
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lastUsedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model EnrichmentJob {
+  id             String       @id @default(cuid())
+  status         String       @default("PENDING")
+  targetUrl      String?
+  result         String?      // JSON payload
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model VerificationJob {
+  id             String       @id @default(cuid())
+  status         String       @default("PENDING")
+  targetEmail    String
+  result         String?      // JSON payload
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model ActivityLog {
+  id             String       @id @default(cuid())
+  action         String
+  details        String?      // JSON payload
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String?
+  createdAt      DateTime     @default(now())
+}
